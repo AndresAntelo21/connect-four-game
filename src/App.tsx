@@ -40,8 +40,11 @@ export default function App() {
   }
   if (screen === "home")
     return (
-      <main className="center">
-        <section className="panel menu" aria-label="Connect Four">
+      <main className="grid min-h-svh place-items-center bg-deep px-5 py-10 mobile:bg-grape">
+        <section
+          className="panel menu mobile:max-w-[400px] [&>img]:mx-auto [&>img]:mb-[79px]"
+          aria-label="Connect Four"
+        >
           {icon("logo")}
           <button className="red" onClick={() => begin(true)}>
             Play vs CPU{icon("player-vs-cpu")}
@@ -55,7 +58,7 @@ export default function App() {
     );
   if (screen === "rules")
     return (
-      <main className="center rules">
+      <main className="rules grid min-h-svh place-items-center bg-grape px-5 pt-10 pb-[60px]">
         <section className="panel">
           <h1>Rules</h1>
           <h2>Objective</h2>
@@ -82,8 +85,13 @@ export default function App() {
       </main>
     );
   return (
-    <main className={"game " + (colors[s.winner] || "")}>
-      <header>
+    <main
+      className={
+        "game relative isolate min-h-svh overflow-clip uppercase " +
+        (colors[s.winner] || "")
+      }
+    >
+      <header className="relative mx-auto flex h-[61px] w-(--width) items-center justify-between [&>img]:absolute [&>img]:left-1/2 [&>img]:-translate-x-1/2 mobile:[&>img]:w-10">
         <button
           onClick={() => {
             set("pause");
@@ -95,9 +103,9 @@ export default function App() {
         {icon("logo")}
         <button onClick={() => dispatch("restart")}>Restart</button>
       </header>
-      <div className="scores">
+      <div className="scores flex items-center justify-between">
         {[1, 2].map((p) => (
-          <section key={p}>
+          <section key={p} className="relative rounded-[20px]">
             {icon(
               cpu
                 ? names[p].toLowerCase()
@@ -110,7 +118,7 @@ export default function App() {
           </section>
         ))}
       </div>
-      <div className="board">
+      <div className="board relative mx-auto w-(--width) aspect-[632/594] mobile:aspect-[335/320]">
         {s.board.map((p, i) =>
           p ? (
             <div
@@ -119,7 +127,9 @@ export default function App() {
                 { "--col": i % 7, "--row": Math.floor(i / 7) } as CSSProperties
               }
               className={
-                "disc " + colors[p] + (s.line.includes(i) ? " won" : "")
+                "disc absolute " +
+                colors[p] +
+                (s.line.includes(i) ? " won" : "")
               }
               onAnimationEnd={(e) => {
                 if (e.animationName === "drop" && s.fall === i)
@@ -128,10 +138,11 @@ export default function App() {
             />
           ) : null,
         )}
-        <div className={"columns " + colors[s.turn]}>
+        <div className={"columns absolute z-[1] flex " + colors[s.turn]}>
           {columns.map((c) => (
             <button
               key={c}
+              className="relative flex-1 rounded-xl bg-transparent! p-0 [transform:none]! disabled:cursor-default"
               disabled={!active || bot || !!s.board[c]}
               aria-label={
                 "Column " +
@@ -146,28 +157,35 @@ export default function App() {
             />
           ))}
         </div>
-        <div role="status">
+        <div
+          role="status"
+          className="absolute top-[91.5%] left-1/2 z-[2] -translate-x-1/2 text-center mobile:top-[90%]"
+        >
           {s.winner ? (
-            <section className="result">
+            <section className="result w-[285px] rounded-[20px] p-[14px] animate-[appear_0.3s]">
               {names[s.winner]}
               <strong>{s.winner === 3 ? "Draw" : "Wins"}</strong>
               <button onClick={() => dispatch("again")}>Play again</button>
             </section>
           ) : (
-            <section className={"timer " + colors[s.turn]}>
+            <section
+              className={
+                "timer h-[165px] w-[197px] pt-[41px] " + colors[s.turn]
+              }
+            >
               {cpu && s.turn === 1 ? "Your" : names[s.turn] + "'s"} turn
-              <strong>{s.seconds}s</strong>
+              <strong className="normal-case">{s.seconds}s</strong>
             </section>
           )}
         </div>
       </div>
       <dialog
         ref={dialog}
-        className="panel"
+        className="panel max-w-[calc(100%-40px)] backdrop:bg-[#0008] [&>button]:justify-center!"
         aria-label="Pause"
         onCancel={() => set("game")}
       >
-        <h1>Pause</h1>
+        <h1 className="mb-[44px] text-white">Pause</h1>
         <button
           onClick={() => {
             dialog.current?.close();

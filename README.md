@@ -1,6 +1,6 @@
-﻿# Connect Four
+# Connect Four
 
-Juego local para dos personas o contra la CPU, desarrollado con React, TypeScript y Vite. Usa los recursos de Frontend Mentor y Space Grotesk.
+Juego local para dos personas o contra la CPU, desarrollado con React, TypeScript, Tailwind CSS v4 y Vite. Usa los recursos de Frontend Mentor y Space Grotesk.
 
 Con Node.js 24, ejecuta `npm ci` y `npm run dev`. Para validar el proyecto usa `npm test`, `npm run lint` y `npm run build`.
 
