@@ -410,3 +410,22 @@ dialog.panel {
     display: none;
   }
 }
+
+@media (max-width: 690px) and (max-height: 660px) {
+  .game {
+    --width: min(335px, 92vw, max(270px, 100svh - 274px));
+    padding-bottom: 116px;
+  }
+  .game header {
+    height: 46px;
+  }
+  .scores section,
+  .scores section + section {
+    padding-block: 1px;
+  }
+  /* Keep the timer and result anchored to the bottom of the board. */
+  [role="status"] {
+    transform-origin: top center;
+    scale: 0.8;
+  }
+}
