@@ -1,0 +1,193 @@
+﻿import {
+  useEffect,
+  useReducer,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
+import { choose, play, start } from "./game";
+const icon = (name: string) => <img alt="" src={"/images/" + name + ".svg"} />;
+const colors = ["", "red", "yellow"];
+const columns = [0, 1, 2, 3, 4, 5, 6];
+export default function App() {
+  const [screen, set] = useState("home");
+  const [cpu, mode] = useState(false);
+  const [s, dispatch] = useReducer(play, start());
+  const dialog = useRef<HTMLDialogElement>(null);
+  const names = cpu ? ["", "You", "CPU"] : ["", "Player 1", "Player 2"];
+  const bot = cpu && s.turn === 2;
+  const active = screen === "game" && !s.winner && s.fall < 0;
+  useEffect(() => {
+    if (!active) return;
+    const started = performance.now();
+    const id = setTimeout(
+      () => {
+        if (bot) return dispatch(choose(s.board));
+        const elapsed = Math.max(
+          1,
+          Math.floor((performance.now() - started) / 1000),
+        );
+        for (let i = 0; i < Math.min(s.seconds, elapsed); i++) dispatch("tick");
+      },
+      bot ? 650 : 1000,
+    );
+    return () => clearTimeout(id);
+  }, [active, bot, s]);
+  function begin(single: boolean) {
+    mode(single);
+    dispatch("restart");
+    set("game");
+  }
+  if (screen === "home")
+    return (
+      <main className="center">
+        <section className="panel menu" aria-label="Connect Four">
+          {icon("logo")}
+          <button className="red" onClick={() => begin(true)}>
+            Play vs CPU{icon("player-vs-cpu")}
+          </button>
+          <button className="yellow" onClick={() => begin(false)}>
+            Play vs player{icon("player-vs-player")}
+          </button>
+          <button onClick={() => set("rules")}>Game rules</button>
+        </section>
+      </main>
+    );
+  if (screen === "rules")
+    return (
+      <main className="center rules">
+        <section className="panel">
+          <h1>Rules</h1>
+          <h2>Objective</h2>
+          <p>
+            Be the first player to connect 4 of the same colored discs in a row
+            (either vertically, horizontally, or diagonally).
+          </p>
+          <h2>How to play</h2>
+          <ol>
+            <li>Red goes first in the first game.</li>
+            <li>
+              Players must alternate turns, and only one disc can be dropped in
+              each turn.
+            </li>
+            <li>The game ends when there is a 4-in-a-row or a stalemate.</li>
+            <li>
+              The starter of the previous game goes second on the next game.
+            </li>
+          </ol>
+          <button aria-label="Back to menu" onClick={() => set("home")}>
+            {icon("icon-check")}
+          </button>
+        </section>
+      </main>
+    );
+  return (
+    <main className={"game " + (colors[s.winner] || "")}>
+      <header>
+        <button
+          onClick={() => {
+            set("pause");
+            dialog.current?.showModal();
+          }}
+        >
+          Menu
+        </button>
+        {icon("logo")}
+        <button onClick={() => dispatch("restart")}>Restart</button>
+      </header>
+      <div className="scores">
+        {[1, 2].map((p) => (
+          <section key={p}>
+            {icon(
+              cpu
+                ? names[p].toLowerCase()
+                : p === 1
+                  ? "player-one"
+                  : "player-two",
+            )}
+            {names[p]}
+            <strong>{s.scores[p - 1]}</strong>
+          </section>
+        ))}
+      </div>
+      <div className="board">
+        {s.board.map((p, i) =>
+          p ? (
+            <div
+              key={i}
+              style={
+                { "--col": i % 7, "--row": Math.floor(i / 7) } as CSSProperties
+              }
+              className={
+                "disc " + colors[p] + (s.line.includes(i) ? " won" : "")
+              }
+              onAnimationEnd={(e) => {
+                if (e.animationName === "drop" && s.fall === i)
+                  dispatch("land");
+              }}
+            />
+          ) : null,
+        )}
+        <div className={"columns " + colors[s.turn]}>
+          {columns.map((c) => (
+            <button
+              key={c}
+              disabled={!active || bot || !!s.board[c]}
+              aria-label={
+                "Column " +
+                (c + 1) +
+                ": " +
+                s.board
+                  .filter((_, i) => i % 7 === c)
+                  .map((p) => names[p] || "empty")
+                  .join(", ")
+              }
+              onClick={() => dispatch(c)}
+            />
+          ))}
+        </div>
+        <div role="status">
+          {s.winner ? (
+            <section className="result">
+              {names[s.winner]}
+              <strong>{s.winner === 3 ? "Draw" : "Wins"}</strong>
+              <button onClick={() => dispatch("again")}>Play again</button>
+            </section>
+          ) : (
+            <section className={"timer " + colors[s.turn]}>
+              {cpu && s.turn === 1 ? "Your" : names[s.turn] + "'s"} turn
+              <strong>{s.seconds}s</strong>
+            </section>
+          )}
+        </div>
+      </div>
+      <dialog
+        ref={dialog}
+        className="panel"
+        aria-label="Pause"
+        onCancel={() => set("game")}
+      >
+        <h1>Pause</h1>
+        <button
+          onClick={() => {
+            dialog.current?.close();
+            set("game");
+          }}
+        >
+          Continue game
+        </button>
+        <button
+          onClick={() => {
+            dialog.current?.close();
+            begin(cpu);
+          }}
+        >
+          Restart
+        </button>
+        <button className="red" onClick={() => set("home")}>
+          Quit game
+        </button>
+      </dialog>
+    </main>
+  );
+}
