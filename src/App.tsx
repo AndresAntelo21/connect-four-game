@@ -14,6 +14,22 @@ export default function App() {
   const [cpu, mode] = useState(false);
   const [s, dispatch] = useReducer(play, start());
   const dialog = useRef<HTMLDialogElement>(null);
+  const firstMenuButton = useRef<HTMLButtonElement>(null);
+  const returningFromGame = useRef(false);
+
+  useEffect(() => {
+    if (screen === "home" && returningFromGame.current) {
+      firstMenuButton.current?.focus();
+      returningFromGame.current = false;
+    }
+  }, [screen]);
+
+  function quitGame() {
+    dialog.current?.close();
+    returningFromGame.current = true;
+    set("home");
+  }
+
   const names = cpu ? ["", "You", "CPU"] : ["", "Player 1", "Player 2"];
   const bot = cpu && s.turn === 2;
   const active = screen === "game" && !s.winner && s.fall < 0;
@@ -46,7 +62,11 @@ export default function App() {
           aria-label="Connect Four"
         >
           {icon("logo")}
-          <button className="red" onClick={() => begin(true)}>
+          <button
+            ref={firstMenuButton}
+            className="red"
+            onClick={() => begin(true)}
+          >
             Play vs CPU{icon("player-vs-cpu")}
           </button>
           <button className="yellow" onClick={() => begin(false)}>
@@ -205,7 +225,7 @@ export default function App() {
         >
           Restart
         </button>
-        <button className="red" onClick={() => set("home")}>
+        <button className="red" onClick={quitGame}>
           Quit game
         </button>
       </dialog>
