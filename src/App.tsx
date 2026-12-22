@@ -91,6 +91,7 @@ export default function App() {
         (colors[s.winner] || "")
       }
     >
+      <h1 className="sr-only">Connect Four</h1>
       <header className="relative mx-auto flex h-[61px] w-(--width) items-center justify-between [&>img]:absolute [&>img]:left-1/2 [&>img]:-translate-x-1/2 mobile:[&>img]:w-10">
         <button
           onClick={() => {
@@ -185,7 +186,9 @@ export default function App() {
         aria-label="Pause"
         onCancel={() => set("game")}
       >
-        <h1 className="mb-[44px] text-white">Pause</h1>
+        <h2 className="mt-0 mb-[44px] text-center text-[56px] leading-[71px] text-white">
+          Pause
+        </h2>
         <button
           onClick={() => {
             dialog.current?.close();
